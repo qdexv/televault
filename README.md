@@ -18,8 +18,8 @@ TeleVault connects directly to Telegram using your own `api_id`, `api_hash`, and
   - Files larger than 1,900 MiB are split into parts automatically and reassembled on read.
 - **Zero-cache auto-clean**: Temporary staging files are deleted automatically right after upload or read finishes, with an optional staging path setting (such as `D:\TeleVaultCache`).
 - **Fast parallel transfers**: Uses Python's bundled OpenSSL `libcrypto-3.dll` (`AES_ige_encrypt`) and a pool of parallel `MTProtoSender` sockets for concurrent multi-chunk uploads and downloads.
+- **Desktop workspace & background tray**: Includes `My vault` (quick-access folder cards, storage summary banner, and drag-and-drop table), `Recent` files, live `Transfers`, and `Activity Logs`. Closing or minimizing hides it to the Windows System Tray while keeping `T:\` mounted and transfers active.
 - **File IDs & SHA-256 search**: Every item gets a `TG-xxxxxx` ID and SHA-256 hash so you can search instantly by filename, `TG-` ID, SHA-256 prefix, or Telegram `#msg` ID.
-- **Runs in the background**: Closing or minimizing the desktop app hides it to the Windows System Tray while keeping `T:\` mounted and transfers active.
 
 ## First-Time Setup & Installer
 
@@ -34,6 +34,7 @@ TeleVault connects directly to Telegram using your own `api_id`, `api_hash`, and
    - Signing in with your phone number, login code, and optional 2FA password.
    - Picking your drive letter, temp staging folder, and `.zip` / zero-cache preferences.
 3. A 4-step walkthrough opens right after setup (reopenable anytime from **Guide** or the tray menu).
+4. To uninstall later, use **Installed apps** in Windows Settings or run `Uninstall.exe` in the install folder (choose whether to keep or remove your saved Telegram session and local index; supports `/S` for silent uninstall).
 
 ## Running from Source
 
@@ -63,7 +64,7 @@ python -m tgdrive status
 
 ## Building the Windows Installer
 
-Builds `dist\TeleVault\TeleVault.exe` and the standalone `dist\Televault.exe` installer using PyInstaller:
+Builds `dist\TeleVault\TeleVault.exe`, `dist\TeleVault\Uninstall.exe`, and the standalone `dist\Televault.exe` installer using PyInstaller and the Windows C# compiler (`csc.exe`):
 
 ```powershell
 python build_installer.py
