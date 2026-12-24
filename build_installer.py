@@ -98,7 +98,7 @@ def main() -> int:
         + [
             "--onefile",
             "--name",
-            "TeleVault_Setup",
+            "Televault",
             "--add-data",
             f"{payload_zip};.",
             "--add-data",
@@ -110,7 +110,7 @@ def main() -> int:
 
     print("Build finished:")
     print("  App EXE      :", DIST_DIR / "TeleVault" / "TeleVault.exe")
-    print("  Installer EXE:", DIST_DIR / "TeleVault_Setup.exe")
+    print("  Installer EXE:", DIST_DIR / "Televault.exe")
     return 0
 
 if __name__ == "__main__":

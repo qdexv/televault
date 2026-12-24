@@ -25,7 +25,7 @@ TeleVault connects directly to Telegram using your own `api_id`, `api_hash`, and
 
 ![TeleVault Setup Wizard](docs/screenshots/setup-wizard.png)
 
-1. Run `TeleVault_Setup.exe` (accept the license agreement, choose an install folder, and check WinFsp installation if not already installed).
+1. Run `Televault.exe` (accept the license agreement, choose an install folder, and check WinFsp installation if not already installed).
 2. On first launch, the setup wizard guides you through:
    - Checking the WinFsp driver.
    - Getting your `api_id` and `api_hash` from [my.telegram.org](https://my.telegram.org).
@@ -61,13 +61,13 @@ python -m tgdrive status
 
 ## Building the Windows Installer
 
-Builds `dist\TeleVault\TeleVault.exe` and the standalone `dist\TeleVault_Setup.exe` using PyInstaller:
+Builds `dist\TeleVault\TeleVault.exe` and the standalone `dist\Televault.exe` installer using PyInstaller:
 
 ```powershell
 python build_installer.py
 ```
 
-To rebuild only `TeleVault_Setup.exe` after installer UI changes:
+To rebuild only `Televault.exe` after installer UI changes:
 
 ```powershell
 python build_installer.py --setup-only
