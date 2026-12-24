@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TG Drive</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M2 14h20" />
+            <circle cx="7" cy="17" r="1" fill="currentColor" />
+            <circle cx="11" cy="17" r="1" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">TG Drive</div>
+          <div class="brand-sub">Private Cloud Volume</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="files">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>Files</span>
+        </button>
+        <button class="nav-item" data-view="activity">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Transfers &amp; Logs</span>
+          <span class="nav-badge hidden" id="nav-pending-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings &amp; Account</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <section class="control-card">
+        <div class="control-card-head">
+          <span class="control-label">Telegram Channel</span>
+          <span class="status-pill neutral" id="tg-status-pill">Checking</span>
+        </div>
+        <div class="channel-meta" id="channel-meta">—</div>
+        <button class="btn btn-secondary btn-sm full-width hidden" id="btn-connect-tg">Connect Telegram</button>
+
+        <div class="divider"></div>
+
+        <div class="control-card-head">
+          <span class="control-label">Windows Drive</span>
+          <span class="status-pill neutral" id="mount-status-pill">Unmounted</span>
+        </div>
+        <div class="mount-row">
+          <select id="drive-select" class="select select-sm" aria-label="Drive letter">
+            <option value="T:">T:</option>
+            <option value="U:">U:</option>
+            <option value="V:">V:</option>
+            <option value="W:">W:</option>
+            <option value="X:">X:</option>
+            <option value="Y:">Y:</option>
+            <option value="Z:">Z:</option>
+          </select>
+          <button class="btn btn-primary btn-sm flex-1" id="btn-mount-toggle">Mount Drive</button>
+        </div>
+        <button class="btn btn-ghost btn-sm full-width" id="btn-sync-channel">Sync Index from Channel</button>
+      </section>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="breadcrumbs" id="breadcrumbs"></div>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="search-input" class="input search-input" placeholder="Search name, TG-ID, SHA-256, or msg #..." />
+          </div>
+          <button class="btn btn-secondary" id="btn-new-folder">New Folder</button>
+          <button class="btn btn-secondary" id="btn-upload-folder">Upload Folder (TG Zip)</button>
+          <button class="btn btn-primary" id="btn-upload">Upload Files</button>
+          <input type="file" id="file-input" multiple class="hidden" />
+          <input type="file" id="folder-input" webkitdirectory multiple class="hidden" />
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Stored Files</div>
+          <div class="stat-value" id="stat-files">0</div>
+          <div class="stat-sub" id="stat-dirs">0 folders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Cloud Usage</div>
+          <div class="stat-value" id="stat-bytes">0 B</div>
+          <div class="stat-sub">Private Telegram channel</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Local Staging Cache</div>
+          <div class="stat-value" id="stat-cache">0 B</div>
+          <div class="stat-sub">
+            <span id="stat-cache-limit">Limit: 2048 MB</span>
+            <button class="link-btn" id="btn-clear-cache">Clear synced</button>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Parallel Engine</div>
+          <div class="stat-value" id="stat-pending">0 queued</div>
+          <div class="stat-sub" id="stat-engine">4 workers · 0 error(s)</div>
+        </div>
+      </section>
+
+      <div id="active-transfers-panel" class="panel panel-padded hidden">
+        <div class="transfer-head">
+          <span class="panel-title">Active Parallel Uploads</span>
+          <span class="muted-count" id="active-transfer-summary"></span>
+        </div>
+        <div id="active-transfer-list" class="transfer-list"></div>
+      </div>
+
+      <div id="upload-progress-bar" class="upload-banner hidden">
+        <div class="upload-banner-info">
+          <span id="upload-banner-text">Uploading...</span>
+          <span id="upload-banner-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="upload-banner-fill"></div>
+        </div>
+      </div>
+<section class="view-panel" id="view-files">
+        <div class="panel" id="drop-zone">
+          <div class="drop-overlay hidden" id="drop-overlay">
+            <div class="drop-overlay-box">Drop files here to upload to TG Drive</div>
+          </div>
+
+          <div class="panel-toolbar">
+            <div class="panel-title-group">
+              <span class="panel-title" id="folder-heading">Root</span>
+              <span class="muted-count" id="item-count">0 items</span>
+            </div>
+            <div class="panel-toolbar-right">
+              <button class="btn btn-danger btn-sm hidden" id="btn-delete-selected">Delete Selected</button>
+              <button class="btn btn-ghost btn-sm" id="btn-refresh">Refresh</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="file-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="select-all" aria-label="Select all" /></th>
+                  <th>Name</th>
+                  <th class="col-idhash">ID / Hash</th>
+                  <th class="col-size">Size</th>
+                  <th class="col-date">Modified</th>
+                  <th class="col-status">Status</th>
+                  <th class="col-msg">Telegram Msg</th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="file-tbody"></tbody>
+            </table>
+            <div class="empty-state hidden" id="empty-state">
+              <div class="empty-title">This folder is empty</div>
+              <div class="empty-sub">Drag and drop files here, click Upload Files, or copy directly to your mounted drive letter.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+<section class="view-panel hidden" id="view-activity">
+        <div class="panel">
+          <div class="panel-toolbar">
+            <span class="panel-title">Live Event &amp; Transfer Log</span>
+            <button class="btn btn-ghost btn-sm" id="btn-clear-log-view">Clear Display</button>
+          </div>
+          <div class="log-console" id="log-console"></div>
+        </div>
+      </section>
+<section class="view-panel hidden" id="view-settings">
+        <div class="settings-grid">
+          <div class="panel panel-padded">
+            <h2 class="section-title">Drive &amp; Cache Settings</h2>
+            <form id="settings-form" class="form-stack">
+              <label class="field">
+                <span>Default Drive Letter</span>
+                <select id="setting-drive" class="select">
+                  <option value="T:">T:</option>
+                  <option value="U:">U:</option>
+                  <option value="V:">V:</option>
+                  <option value="W:">W:</option>
+                  <option value="X:">X:</option>
+                  <option value="Y:">Y:</option>
+                  <option value="Z:">Z:</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Channel Title</span>
+                <input type="text" id="setting-channel-title" class="input" maxlength="64" />
+              </label>
+              <label class="field">
+                <span>Staging / Temp Cache Folder (optional, e.g. D:\tgdrive_cache)</span>
+                <input type="text" id="setting-cache-dir" class="input mono" placeholder="Default (data/cache)" />
+              </label>
+              <label class="field">
+                <span>Local Cache Limit (MB, 0 = none)</span>
+                <input type="number" id="setting-cache-mb" class="input" min="0" step="64" />
+              </label>
+              <label class="field" style="flex-direction:row;align-items:center;gap:8px;">
+                <input type="checkbox" id="setting-auto-evict" />
+                <span>Zero local cache (delete temp file right after Telegram upload/read)</span>
+              </label>
+              <label class="field">
+                <span>Parallel Upload Workers (1–12)</span>
+                <input type="number" id="setting-upload-workers" class="input" min="1" max="12" />
+              </label>
+              <label class="field">
+                <span>Parallel Chunks per File (1–16)</span>
+                <input type="number" id="setting-chunk-concurrency" class="input" min="1" max="16" />
+              </label>
+              <label class="field" style="flex-direction:row;align-items:center;gap:8px;">
+                <input type="checkbox" id="setting-zip-files" />
+                <span>Store uploaded files as .zip on Telegram (shows normally on PC)</span>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel panel-padded">
+            <h2 class="section-title">Connected Telegram Account</h2>
+            <dl class="kv-list">
+              <div class="kv-row"><dt>API ID</dt><dd class="mono" id="info-api-id">—</dd></div>
+              <div class="kv-row"><dt>API Hash</dt><dd class="mono" id="info-api-hash">—</dd></div>
+              <div class="kv-row"><dt>Channel Name</dt><dd id="info-channel-name">—</dd></div>
+              <div class="kv-row"><dt>Channel ID</dt><dd class="mono" id="info-channel-id">—</dd></div>
+              <div class="kv-row"><dt>Mount Status</dt><dd id="info-mount-status">—</dd></div>
+              <div class="kv-row"><dt>Crypto Acceleration</dt><dd class="mono" id="info-crypto">—</dd></div>
+            </dl>
+            <p class="help-note">Credentials and the Telethon session are stored locally inside <code>data/</code> and are never exposed in full via the API.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+<div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Modal</h3>
+        <button class="icon-btn" id="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

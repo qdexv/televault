@@ -1,0 +1,14 @@
+data/
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.session
+*.session-journal
+.env
+dist/
+build/
+*.spec
+build_tools/*.ico
+build_tools/*.zip

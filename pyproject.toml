@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "televault"
+version = "0.2.0"
+description = "Mount a private Telegram channel as a Windows drive with a native desktop app"
+requires-python = ">=3.11"
+dependencies = [
+    "Telethon>=1.36.0",
+    "pythonnet>=3.0.0",
+    "rich>=13.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "python-multipart>=0.0.9",
+    "PySide6>=6.7.0",
+]
+
+[project.scripts]
+tgdrive = "tgdrive.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tgdrive*"]
