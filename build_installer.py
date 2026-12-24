@@ -37,6 +37,37 @@ EXCLUDES = [
     "pydantic",
 ]
 
+def _find_csc() -> Path:
+    candidates = [
+        Path(r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"),
+        Path(r"C:\Windows\Microsoft.NET\Framework\v4.0.30319\csc.exe"),
+    ]
+    for p in candidates:
+        if p.exists():
+            return p
+    raise FileNotFoundError("Windows C# compiler (csc.exe) not found")
+
+
+def _build_uninstaller(out_exe: Path, ico_path: Path) -> Path:
+    csc = _find_csc()
+    src = ROOT / "installer" / "uninstaller.cs"
+    _run(
+        [
+            str(csc),
+            "/nologo",
+            "/optimize+",
+            "/target:winexe",
+            f"/win32icon:{ico_path}",
+            f"/out:{out_exe}",
+            "/reference:System.dll",
+            "/reference:System.Drawing.dll",
+            "/reference:System.Windows.Forms.dll",
+            str(src),
+        ]
+    )
+    return out_exe
+
+
 def _run(cmd: list[str]) -> None:
     print(">", " ".join(cmd), flush=True)
     subprocess.run(cmd, cwd=str(ROOT), check=True)
@@ -88,6 +119,8 @@ def main() -> int:
             + exclude_args
             + [str(ROOT / "tgdrive" / "desktop" / "main_exe.py")]
         )
+
+        _build_uninstaller(app_dist / "Uninstall.exe", ico_path)
 
         if payload_zip.exists():
             payload_zip.unlink()

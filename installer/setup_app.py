@@ -121,17 +121,14 @@ def _create_shortcut(lnk_path: Path, target_exe: Path, working_dir: Path, icon_p
     )
 
 def _register_uninstall(install_dir: Path, exe_path: Path) -> None:
-    uninstall_bat = install_dir / "uninstall_televault.bat"
-    uninstall_bat.write_text(
-        "@echo off\r\n"
-        "taskkill /F /IM TeleVault.exe >nul 2>&1\r\n"
-        "reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\TeleVault\" /f >nul 2>&1\r\n"
-        "reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v TeleVault /f >nul 2>&1\r\n"
-        "del \"%USERPROFILE%\\Desktop\\TeleVault.lnk\" >nul 2>&1\r\n"
-        "del \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\TeleVault.lnk\" >nul 2>&1\r\n"
-        f"start /b cmd /c \"timeout /t 2 >nul & rmdir /s /q \\\"{install_dir}\\\"\"\r\n",
-        encoding="utf-8",
-    )
+    stale_bat = install_dir / "uninstall_televault.bat"
+    if stale_bat.exists():
+        try:
+            stale_bat.unlink()
+        except OSError:
+            pass
+    uninstall_exe = install_dir / "Uninstall.exe"
+    target_uninstall = uninstall_exe if uninstall_exe.exists() else exe_path
     key_path = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\TeleVault"
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path) as k:
         winreg.SetValueEx(k, "DisplayName", 0, winreg.REG_SZ, APP_NAME)
@@ -140,7 +137,7 @@ def _register_uninstall(install_dir: Path, exe_path: Path) -> None:
         winreg.SetValueEx(k, "InstallLocation", 0, winreg.REG_SZ, str(install_dir))
         winreg.SetValueEx(k, "DisplayIcon", 0, winreg.REG_SZ, str(exe_path))
         winreg.SetValueEx(
-            k, "UninstallString", 0, winreg.REG_SZ, f'"{uninstall_bat}"'
+            k, "UninstallString", 0, winreg.REG_SZ, f'"{target_uninstall}"'
         )
         winreg.SetValueEx(k, "NoModify", 0, winreg.REG_DWORD, 1)
         winreg.SetValueEx(k, "NoRepair", 0, winreg.REG_DWORD, 1)
