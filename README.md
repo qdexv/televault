@@ -2,6 +2,8 @@
 
 Mount a private Telegram channel as a local Windows drive (`T:\`) with a PySide6 desktop app, background system tray, and optional browser dashboard.
 
+**[Download Televault.exe (Latest Release)](https://github.com/qdexv/televault/releases/latest/download/Televault.exe)** · [All Releases](https://github.com/qdexv/televault/releases)
+
 TeleVault connects directly to Telegram using your own `api_id`, `api_hash`, and Telegram account—no bot tokens or external servers needed.
 
 ![TeleVault Desktop](docs/screenshots/desktop.png)
