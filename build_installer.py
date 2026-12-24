@@ -44,6 +44,10 @@ def _run(cmd: list[str]) -> None:
 def main() -> int:
     setup_only = "--setup-only" in sys.argv
     ico_path = generate_televault_ico(ROOT / "build_tools" / "televault.ico")
+    banner_path = ROOT / "tgdrive" / "desktop" / "assets" / "hero_banner.png"
+    extra_data = ["--add-data", f"{ico_path};."]
+    if banner_path.exists():
+        extra_data.extend(["--add-data", f"{banner_path};tgdrive/desktop/assets"])
 
     app_dist = DIST_DIR / "TeleVault"
     payload_zip = ROOT / "build_tools" / "televault_payload.zip"
@@ -71,8 +75,9 @@ def main() -> int:
                 "--onedir",
                 "--name",
                 "TeleVault",
-                "--add-data",
-                f"{ico_path};.",
+            ]
+            + extra_data
+            + [
                 "--collect-all",
                 "pythonnet",
                 "--collect-all",

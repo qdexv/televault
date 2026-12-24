@@ -232,6 +232,29 @@ class DriveIndex:
             ).fetchall()
             return [self._row_to_entry(r) for r in rows]
 
+    def list_recent(self, *, limit: int = 50) -> list[FileEntry]:
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT * FROM entries
+                WHERE id != 1 AND is_dir = 0
+                ORDER BY mtime DESC, id DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+            return [self._row_to_entry(r) for r in rows]
+
+    def count_descendant_files(self, raw_path: str) -> int:
+        norm = normalize_path(raw_path).lower()
+        prefix = "/" if norm == "/" else f"{norm}/"
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT COUNT(*) FROM entries WHERE id != 1 AND is_dir = 0 AND lower_path LIKE ?",
+                (f"{prefix}%",),
+            ).fetchone()
+            return int(row[0]) if row else 0
+
     def get_by_uid(self, uid_or_id: str) -> FileEntry | None:
         raw = uid_or_id.strip().upper()
         if raw.startswith("TG-"):
